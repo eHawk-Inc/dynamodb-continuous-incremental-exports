@@ -3,14 +3,14 @@
     {
       "name": "population-trends",
       "timeUtc": "21:00",
-      "members": ["CaseEpisode", "Appointments", "CasePrescription"]
+      "members": ["CaseEpisode", "Appointments", "CasePrescription", "LegalCase", "Offender"]
     }
   ],
   "stg-us": [
     {
       "name": "population-trends",
       "timeUtc": "21:00",
-      "members": ["CaseEpisode", "Appointments", "CasePrescription"]
+      "members": ["CaseEpisode", "Appointments", "CasePrescription", "LegalCase", "Offender"]
     }
   ]
 }

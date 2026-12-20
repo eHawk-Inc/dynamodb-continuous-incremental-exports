@@ -20,10 +20,13 @@ const COMMITTED_FILE = path.join(__dirname, '..', 'config', 'sync-groups.json');
 const CASE_EPISODE = 'ehawk-mobilehub-1778525198-CaseEpisode';
 const APPOINTMENTS = 'ehawk-mobilehub-1778525198-Appointments';
 const CASE_PRESCRIPTION = 'ehawk-mobilehub-1778525198-CasePrescription';
+const LEGAL_CASE = 'ehawk-mobilehub-1778525198-LegalCase';
+const OFFENDER = 'ehawk-mobilehub-1778525198-Offender';
 const CASE = 'ehawk-mobilehub-1778525198-Case';
 const ROUTE_ENTRY = 'ehawk-mobilehub-1778525198-RouteEntry';
 
-const DEPLOYED_TABLES = [CASE_EPISODE, APPOINTMENTS, CASE_PRESCRIPTION, CASE, ROUTE_ENTRY];
+const MEMBER_TABLES = [CASE_EPISODE, APPOINTMENTS, CASE_PRESCRIPTION, LEGAL_CASE, OFFENDER];
+const DEPLOYED_TABLES = [...MEMBER_TABLES, CASE, ROUTE_ENTRY];
 // The ehawk-repath-places deploy builds this exporter with the same environment keys but none of the members.
 const PLACES_TABLES = ['ehawk-repath-places-Visit', 'ehawk-repath-places-Transit', 'ehawk-repath-places-GroupedLocation'];
 
@@ -44,11 +47,11 @@ function group(name: string, timeUtc: string, members: string[]) {
 describe('committed config/sync-groups.json', () => {
   const committed = loadSyncGroupsConfig(COMMITTED_FILE);
 
-  it.each(['prd-us', 'stg-us'])('resolves the three members to 21:00 under %s', environmentKey => {
+  it.each(['prd-us', 'stg-us'])('resolves the five members to 21:00 under %s', environmentKey => {
     const { groupTimeByTable } = groupTimesFor(committed, environmentKey);
-    expect(groupTimeByTable.get(CASE_EPISODE)).toBe('21:00');
-    expect(groupTimeByTable.get(APPOINTMENTS)).toBe('21:00');
-    expect(groupTimeByTable.get(CASE_PRESCRIPTION)).toBe('21:00');
+    for (const member of MEMBER_TABLES) {
+      expect(groupTimeByTable.get(member)).toBe('21:00');
+    }
   });
 
   it('leaves a non-member without a group under prd-us', () => {
@@ -56,7 +59,7 @@ describe('committed config/sync-groups.json', () => {
     expect(groupTimeByTable.has(CASE)).toBe(false);
     expect(groupTimeByTable.get(CASE)).toBeUndefined();
     expect(groupTimeByTable.has(ROUTE_ENTRY)).toBe(false);
-    expect(groupTimeByTable.size).toBe(3);
+    expect(groupTimeByTable.size).toBe(5);
   });
 
   it.each([
@@ -81,8 +84,8 @@ describe('committed config/sync-groups.json', () => {
     }
   });
 
-  it('warns when only two of the three members are deployed', () => {
-    const resolution = groupTimesFor(committed, 'prd-us', [CASE_EPISODE, APPOINTMENTS, CASE]);
+  it('warns when one of the five members is not deployed', () => {
+    const resolution = groupTimesFor(committed, 'prd-us', [CASE_EPISODE, APPOINTMENTS, LEGAL_CASE, OFFENDER, CASE]);
     expect(resolution.groupTimeByTable.get(CASE_EPISODE)).toBe('21:00');
     expect(resolution.groupTimeByTable.get(APPOINTMENTS)).toBe('21:00');
     expect(resolution.warnings).toHaveLength(1);
@@ -263,7 +266,7 @@ describe('addSyncGroupWarnings', () => {
       useExistingNotificationTopic: false,
     });
     const committed = loadSyncGroupsConfig(COMMITTED_FILE);
-    const resolution = groupTimesFor(committed, 'prd-us', [CASE_EPISODE, APPOINTMENTS, CASE], 1440, ['CaseEpisode']);
+    const resolution = groupTimesFor(committed, 'prd-us', [CASE_EPISODE, APPOINTMENTS, LEGAL_CASE, OFFENDER, CASE], 1440, ['CaseEpisode']);
     expect(resolution.warnings).toHaveLength(2);
 
     addSyncGroupWarnings(sharedStack, resolution.warnings);
