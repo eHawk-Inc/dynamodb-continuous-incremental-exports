@@ -8,6 +8,8 @@ const tables = [
   'ehawk-mobilehub-1778525198-CaseEpisode',
   'ehawk-mobilehub-1778525198-Appointments',
   'ehawk-mobilehub-1778525198-CasePrescription',
+  'ehawk-mobilehub-1778525198-LegalCase',
+  'ehawk-mobilehub-1778525198-Offender',
   'ehawk-mobilehub-1778525198-Case',
 ];
 
@@ -60,7 +62,7 @@ describe('app entry point', () => {
     const { outdir, status, stderr } = synthApp({ ENVIRONMENT_SHORT: 'prd', EHAWK_REGION: 'us' }, 1440);
     try {
       expect({ status, stderr }).toEqual({ status: 0, stderr: expect.any(String) });
-      for (const member of tables.slice(0, 3)) {
+      for (const member of tables.slice(0, 5)) {
         const template = nestedTemplate(outdir, member);
         expect(scheduleExpression(template)).toBe('cron(5 5,13,21 * * ? *)');
         expect(payloadHasGroupTime(template)).toBe(true);
